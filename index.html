@@ -3,1124 +3,291 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Billionaire Wealth Diagnostic Explorer (2026)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            slate: {
-              950: '#070b14',
-              900: '#0d1424',
-              850: '#131c31',
-              800: '#1a253c',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <title>11Figures — Global Billionaire Wealth Diagnostic Explorer (3,400+)</title>
   <style>
-    /* Custom scrollbar for dark institutional aesthetic */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2333;
+      --border: #263247;
+      --text: #e6edf7;
+      --muted: #8ea0bd;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
     }
-    ::-webkit-scrollbar-track {
-      background: #070b14;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .controls {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    @media (max-width: 900px) { .controls { grid-template-columns: 1fr 1fr; } }
+    input, select, button {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; font-size: 0.9rem;
     }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { border-color: var(--accent); }
+    .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; background: var(--panel-2); }
+    tr:hover td { background: rgba(56, 189, 248, 0.06); cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+    .self { background: rgba(52, 211, 153, 0.15); color: var(--green); }
+    .inh { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: var(--muted); font-size: 0.9rem; }
+    .pager-btns { display: flex; gap: 8px; }
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      max-width: 580px; width: 100%; padding: 22px;
+    }
+    .modal h2 { margin-top: 0; }
+    .diag-box { background: var(--panel-2); border-left: 3px solid var(--accent); padding: 12px; border-radius: 6px; margin: 12px 0; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 min-h-screen flex flex-col">
-
-  <!-- Top Institutional Navigation Header -->
-  <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-500/20 shrink-0">
-          $B
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Billionaire Wealth Diagnostic Explorer</h1>
-            <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              2026 Cohort · Top 100
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">Forensic breakdown of equity origins, compounding mechanisms &amp; sector concentration</p>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>11Figures — Global Billionaire Wealth Diagnostic Explorer</h1>
+        <div class="sub" id="statusText">Loading dataset...</div>
       </div>
-
-      <div class="flex items-center gap-2.5 self-start md:self-auto">
-        <button id="resetFiltersBtn" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
-          Reset Filters
-        </button>
-        <button id="exportCsvBtn" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
-          </svg>
-          Export Filtered CSV
-        </button>
+      <div style="display:flex; gap:8px;">
+        <button id="usQuickBtn">U.S. Only</button>
+        <button id="resetBtn">Reset Filters</button>
+        <button class="btn-primary" id="exportBtn">Export Filtered CSV</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Toast Notification Banner (Replaces alert()) -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
-    <div class="bg-slate-800 border border-emerald-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
-      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span id="toastMessage">Exported CSV successfully.</span>
-    </div>
-  </div>
-
-  <!-- Main Workspace -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
-
-    <!-- Executive KPI Strip -->
-    <section aria-label="Executive Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Filtered Cohort Wealth</span>
-          <span class="text-xs font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md" id="kpiCountBadge">100 / 100</span>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiTotalWealth" class="text-2xl sm:text-3xl font-extrabold font-mono text-white">$6,981.1B</span>
-        </div>
-        <p id="kpiShareTotal" class="text-xs text-slate-400 mt-1.5">100.0% of Top-100 Global Wealth</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Self-Made vs. Inherited</span>
-          <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">Origin Split</span>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiSelfMadeRatio" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">71%</span>
-          <span class="text-xs text-slate-400 font-medium">Self-Made by Count</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2.5 flex">
-          <div id="kpiSelfMadeBar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 71%"></div>
-          <div id="kpiInheritedBar" class="bg-indigo-400 h-full transition-all duration-300" style="width: 29%"></div>
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Average &amp; Median Fortune</span>
-          <span class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">Dispersion</span>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiAvgWealth" class="text-2xl sm:text-3xl font-extrabold font-mono text-white">$69.8B</span>
-          <span class="text-xs text-slate-400">mean</span>
-        </div>
-        <p id="kpiMedianWealth" class="text-xs text-slate-400 mt-1.5">Median: <span class="font-mono text-slate-200">$39.4B</span></p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Dominant Wealth Engine</span>
-          <span class="text-xs font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-md">Primary Driver</span>
-        </div>
-        <div class="mt-2">
-          <span id="kpiTopMechanism" class="text-lg sm:text-xl font-bold text-white line-clamp-1">Founder Equity</span>
-        </div>
-        <p id="kpiTopMechanismSub" class="text-xs text-slate-400 mt-1.5">Leads cohort capital creation</p>
-      </div>
-    </section>
-
-    <!-- Diagnostic Analytics Charts -->
-    <section aria-label="Diagnostic Charts" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Sector Concentration Chart -->
-      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="text-sm font-bold text-white">Capital Concentration by Industry Sector</h2>
-            <p class="text-xs text-slate-400">Combined net worth ($B) across filtered cohort · Click a bar to filter</p>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400">USD Billions</span>
-        </div>
-        <div id="sectorChartContainer" class="space-y-2.5">
-          <!-- Dynamically populated horizontal diagnostic bars -->
-        </div>
-      </div>
-
-      <!-- Wealth Mechanism Breakdown -->
-      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-sm font-bold text-white">How They Got Their Money (Mechanism)</h2>
-              <p class="text-xs text-slate-400">Structural wealth-creation archetypes · Click to filter</p>
-            </div>
-            <span class="text-[11px] font-mono text-slate-400">Share of $B</span>
-          </div>
-          <div id="mechanismChartContainer" class="space-y-3">
-            <!-- Dynamically populated mechanism cards/bars -->
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
-          <strong class="text-slate-300">Diagnostic Insight:</strong> Over 80% of Top-100 wealth stems from retained equity stakes in compounding monopolies or multi-generational controlling holding companies rather than executive salaries.
-        </div>
-      </div>
-    </section>
-
-    <!-- Filter, Search & View Controls -->
-    <section aria-label="Search and Filters" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-        <!-- Search Input -->
-        <div class="lg:col-span-4 relative">
-          <label for="searchInput" class="sr-only">Search billionaire, company, or country</label>
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
-          </svg>
-          <input id="searchInput" type="text" placeholder="Search name, company (e.g. Nvidia, LVMH), or country..."
-            class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-950 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
-        </div>
-
-        <!-- Country Filter -->
-        <div class="lg:col-span-2">
-          <label for="countryFilter" class="sr-only">Filter by Country</label>
-          <select id="countryFilter" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-950 border border-slate-700/80 rounded-xl text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-            <option value="ALL">All Countries (100)</option>
-            <option value="United States">United States</option>
-            <option value="China & HK">China &amp; Hong Kong</option>
-            <option value="India">India</option>
-            <option value="France">France</option>
-            <option value="Germany">Germany</option>
-            <option value="Russia">Russia</option>
-            <option value="Italy">Italy</option>
-            <option value="OTHER">Other Regions</option>
-          </select>
-        </div>
-
-        <!-- Industry Filter -->
-        <div class="lg:col-span-2">
-          <label for="industryFilter" class="sr-only">Filter by Industry</label>
-          <select id="industryFilter" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-950 border border-slate-700/80 rounded-xl text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-            <option value="ALL">All Industries</option>
-            <option value="Technology">Technology</option>
-            <option value="Fashion & Retail">Fashion &amp; Retail</option>
-            <option value="Finance & Investments">Finance &amp; Investments</option>
-            <option value="Food & Beverage">Food &amp; Beverage</option>
-            <option value="Metals & Mining">Metals &amp; Mining</option>
-            <option value="Energy">Energy</option>
-            <option value="Manufacturing & Industrial">Manufacturing &amp; Industrial</option>
-            <option value="Crypto & Fintech">Crypto &amp; Fintech</option>
-            <option value="Diversified & Telecom">Diversified &amp; Telecom</option>
-            <option value="Healthcare">Healthcare</option>
-            <option value="Logistics & Shipping">Logistics &amp; Shipping</option>
-          </select>
-        </div>
-
-        <!-- Wealth Origin Filter -->
-        <div class="lg:col-span-2">
-          <label for="originFilter" class="sr-only">Filter by Wealth Origin</label>
-          <select id="originFilter" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-950 border border-slate-700/80 rounded-xl text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-            <option value="ALL">All Wealth Origins</option>
-            <option value="Self-Made">Self-Made (All)</option>
-            <option value="Inherited">Inherited / Family Stake</option>
-            <option value="Self-Made Founder Equity">Mechanism: Founder Equity</option>
-            <option value="Inherited / Multi-Generational Stake">Mechanism: Multi-Gen Heir</option>
-            <option value="Quantitative / Hedge Fund & Trading Carry">Mechanism: Hedge Fund / Trading</option>
-            <option value="Crypto / Stablecoin Infrastructure">Mechanism: Crypto / Stablecoin</option>
-            <option value="Conglomerate / Industrial Roll-up">Mechanism: Industrial Roll-up</option>
-          </select>
-        </div>
-
-        <!-- Sort Selector -->
-        <div class="lg:col-span-2">
-          <label for="sortSelect" class="sr-only">Sort Order</label>
-          <select id="sortSelect" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-950 border border-slate-700/80 rounded-xl text-slate-200 focus:outline-none focus:border-amber-400 cursor-pointer">
-            <option value="rank-asc">Sort: Rank (#1 → #100)</option>
-            <option value="worth-asc">Sort: Net Worth (Low → High)</option>
-            <option value="country-asc">Sort: Country (A → Z)</option>
-            <option value="origin-asc">Sort: Wealth Origin</option>
-            <option value="industry-asc">Sort: Industry (A → Z)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Active Filter Pills & View Switcher -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="flex items-center gap-2 text-xs text-slate-400">
-          <span>Showing <strong id="showingCount" class="text-white">100</strong> billionaires</span>
-          <span>·</span>
-          <span>Click any row or card to open the <span class="text-amber-300 font-medium">Wealth Diagnostic Brief</span></span>
-        </div>
-
-        <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
-          <button id="tableViewBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M3 6h18M3 18h18"/>
-            </svg>
-            Table View
-          </button>
-          <button id="cardViewBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-            </svg>
-            Card Grid
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Data Presentation Area: Table View -->
-    <section id="tableViewContainer" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-800 bg-slate-950/70 text-[11px] font-mono uppercase tracking-wider text-slate-400">
-              <th class="py-3.5 px-4 w-16">Rank</th>
-              <th class="py-3.5 px-4">Billionaire</th>
-              <th class="py-3.5 px-4 text-right">Net Worth</th>
-              <th class="py-3.5 px-4 hidden md:table-cell">Country</th>
-              <th class="py-3.5 px-4 hidden lg:table-cell">Industry</th>
-              <th class="py-3.5 px-4">Origin &amp; Mechanism</th>
-              <th class="py-3.5 px-4 hidden xl:table-cell">Primary Asset / Engine</th>
-              <th class="py-3.5 px-4 text-right">Inspect</th>
-            </tr>
-          </thead>
-          <tbody id="billionaireTableBody" class="divide-y divide-slate-800/60 text-sm">
-            <!-- Populated via JS -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Data Presentation Area: Card Grid View -->
-    <section id="cardViewContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <!-- Populated via JS -->
-    </section>
-
-    <!-- Empty State -->
-    <div id="emptyState" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
-      <p class="text-base font-semibold text-white">No billionaires match your current filter criteria.</p>
-      <p class="text-xs text-slate-400 mt-1">Try clearing your search query or resetting the sector and origin filters.</p>
-      <button id="emptyResetBtn" type="button" class="mt-4 px-4 py-2 text-xs font-semibold rounded-xl bg-amber-500 text-slate-950 hover:bg-amber-400 transition cursor-pointer">
-        Reset All Filters
-      </button>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Filtered Billionaires</div><div class="kpi-val" id="kpiCount">—</div></div>
+      <div class="kpi"><div class="kpi-label">Combined Net Worth</div><div class="kpi-val" id="kpiWorth">—</div></div>
+      <div class="kpi"><div class="kpi-label">Self-Made Share</div><div class="kpi-val" id="kpiSelfMade">—</div></div>
+      <div class="kpi"><div class="kpi-label">Top Sector</div><div class="kpi-val" id="kpiTopSector">—</div></div>
     </div>
 
-  </main>
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Search name, company, source, city..." />
+      <select id="countryFilter"><option value="">All Countries</option></select>
+      <select id="industryFilter"><option value="">All Sectors</option></select>
+      <select id="originFilter">
+        <option value="">All Origins</option>
+        <option value="Self-Made">Self-Made</option>
+        <option value="Inherited">Inherited</option>
+      </select>
+      <select id="pageSizeSelect">
+        <option value="50">50 / page</option>
+        <option value="100">100 / page</option>
+        <option value="250">250 / page</option>
+      </select>
+    </div>
 
-  <!-- Diagnostic Modal / Drawer -->
-  <div id="diagnosticModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalName">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden animate-fadeIn">
-      <!-- Modal Header -->
-      <div class="px-6 py-5 bg-slate-950/90 border-b border-slate-800 flex items-start justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <span id="modalRank" class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono text-xs font-bold">#1</span>
-            <span id="modalOriginBadge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold">Self-Made</span>
-            <span id="modalCountry" class="text-xs text-slate-400 font-medium">United States</span>
-          </div>
-          <h3 id="modalName" class="text-xl sm:text-2xl font-extrabold text-white mt-2">Elon Musk</h3>
-          <p id="modalSource" class="text-xs sm:text-sm text-slate-300 mt-0.5">Tesla, SpaceX, xAI</p>
-        </div>
-        <button id="closeModalBtn" type="button" aria-label="Close diagnostic panel" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Name</th>
+            <th>Net Worth</th>
+            <th>Country</th>
+            <th>Sector</th>
+            <th>Source of Wealth</th>
+            <th>Origin</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
 
-      <!-- Modal Diagnostic Body -->
-      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-        <!-- Key Valuation Strip -->
-        <div class="grid grid-cols-3 gap-3">
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">2026 Net Worth</span>
-            <span id="modalWorth" class="text-lg sm:text-2xl font-extrabold font-mono text-amber-400 mt-0.5 block">$839.0B</span>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Top-100 Share</span>
-            <span id="modalShare" class="text-lg sm:text-2xl font-extrabold font-mono text-white mt-0.5 block">12.02%</span>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-            <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Primary Sector</span>
-            <span id="modalIndustry" class="text-xs sm:text-sm font-bold text-sky-300 mt-1.5 block">Technology</span>
-          </div>
-        </div>
-
-        <!-- Mechanism Classification -->
-        <div class="bg-slate-850 border border-slate-800 rounded-xl p-4">
-          <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 mb-1">Wealth-Creation Archetype</div>
-          <div id="modalMechanism" class="text-base font-bold text-white">Self-Made Founder Equity</div>
-          <p id="modalDiagnosis" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-            Detailed diagnostic breakdown of equity retention, capital compounding, and liquidity inflection points.
-          </p>
-        </div>
-
-        <!-- Structural Takeaways -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl p-3.5">
-            <span class="font-semibold text-slate-200 block mb-1">Primary Value Driver</span>
-            <p id="modalValueDriver" class="text-slate-400 leading-relaxed">Concentrated ownership in high-growth public/private equities.</p>
-          </div>
-          <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl p-3.5">
-            <span class="font-semibold text-slate-200 block mb-1">Liquidity &amp; Control Profile</span>
-            <p id="modalControlProfile" class="text-slate-400 leading-relaxed">Dual-class voting shares or controlling board governance.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="px-6 py-3.5 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
-        <span class="text-[11px] text-slate-500 font-mono">Source: 2026 Forbes World's Billionaires Valuation Snapshot</span>
-        <button id="closeModalFooterBtn" type="button" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">
-          Done
-        </button>
+    <div class="pager">
+      <div id="pageInfo">Page 1</div>
+      <div class="pager-btns">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
       </div>
     </div>
   </div>
 
-  <footer class="border-t border-slate-800/80 bg-slate-900/50 py-5 mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span>Billionaire Wealth Diagnostic Explorer · 2026 Top 100 Dataset</span>
-      <span>Built for structural capital &amp; equity origin analysis</span>
-    </div>
-  </footer>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
 
   <script>
-    /**
-     * Complete 2026 Forbes World's Billionaires Top 100 Dataset
-     * Each entry includes:
-     * - rank: Official 2026 rank
-     * - name: Full name / family designation
-     * - worth: Net worth in USD Billions ($B)
-     * - country: Country / Territory
-     * - industry: Standardized industry sector
-     * - source: Primary companies / wealth assets
-     * - origin: "Self-Made" | "Inherited"
-     * - mechanism: Structural wealth-creation mechanism
-     * - diagnosis: Concise analytical summary of how the fortune was built/compounded
-     */
-    const BILLIONAIRES_2026 = [
-      { rank: 1, name: "Elon Musk", worth: 839.0, country: "United States", industry: "Technology", source: "Tesla, SpaceX, xAI", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Compounded early PayPal exit proceeds into controlling founder stakes in SpaceX, Tesla, and xAI, capturing massive private aerospace/AI re-ratings and public EV equity." },
-      { rank: 2, name: "Larry Page", worth: 257.0, country: "United States", industry: "Technology", source: "Google / Alphabet", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Google in 1998 and retained super-voting Class B shares through Alphabet's expansion into global search, cloud, and AI." },
-      { rank: 3, name: "Sergey Brin", worth: 237.0, country: "United States", industry: "Technology", source: "Google / Alphabet", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Google with Larry Page, preserving ~6% economic equity and dual-class voting control across Alphabet's core digital advertising monopoly." },
-      { rank: 4, name: "Jeff Bezos", worth: 224.0, country: "United States", industry: "Technology", source: "Amazon", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Scaled Amazon from an online bookstore into dominant global e-commerce and AWS cloud infrastructure while retaining ~9% of the company." },
-      { rank: 5, name: "Mark Zuckerberg", worth: 222.0, country: "United States", industry: "Technology", source: "Meta Platforms", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Retained ~13% economic ownership and majority voting control of Meta (Facebook, Instagram, WhatsApp) from its 2004 dorm-room launch through AI monetization." },
-      { rank: 6, name: "Larry Ellison", worth: 190.0, country: "United States", industry: "Technology", source: "Oracle", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Oracle in 1977 and never diluted away his ~40%+ stake, benefiting from enterprise database lock-in and AI cloud data-center demand." },
-      { rank: 7, name: "Bernard Arnault & family", worth: 171.0, country: "France", industry: "Fashion & Retail", source: "LVMH", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Used family construction capital to acquire Christian Dior in 1984 and systematically rolled up 75+ luxury houses (Louis Vuitton, Tiffany, Sephora) into LVMH." },
-      { rank: 8, name: "Jensen Huang", worth: 154.0, country: "United States", industry: "Technology", source: "Nvidia", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Nvidia in 1993 and held ~3.5% equity through three decades, capturing the global AI training and GPU data-center infrastructure boom." },
-      { rank: 9, name: "Warren Buffett", worth: 149.0, country: "United States", industry: "Finance & Investments", source: "Berkshire Hathaway", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Compounded capital over six decades by deploying low-cost insurance float from GEICO into wholly owned industrial subsidiaries and blue-chip public equities." },
-      { rank: 10, name: "Amancio Ortega", worth: 148.0, country: "Spain", industry: "Fashion & Retail", source: "Inditex (Zara)", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Pioneered fast-fashion supply chains with Zara, retaining ~59% of Inditex and reinvesting billions in annual dividends into prime global commercial real estate." },
-      { rank: 11, name: "Rob Walton & family", worth: 146.0, country: "United States", industry: "Fashion & Retail", source: "Walmart", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Eldest son of Walmart founder Sam Walton; preserved multi-generational family trust holdings in the world's largest brick-and-mortar and omnichannel retailer." },
-      { rank: 12, name: "Jim Walton & family", worth: 143.0, country: "United States", industry: "Fashion & Retail", source: "Walmart", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Youngest son of Sam Walton; manages Walton Enterprises and Arvest Bank while holding a core multi-billion-dollar block of Walmart equity." },
-      { rank: 13, name: "Michael Dell", worth: 141.0, country: "United States", industry: "Technology", source: "Dell Technologies", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded Dell in 1984, executed a landmark leveraged buyout in 2013 to restructure the firm privately, and relisted to capture AI server demand." },
-      { rank: 14, name: "Alice Walton", worth: 134.0, country: "United States", industry: "Fashion & Retail", source: "Walmart", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Daughter of Sam Walton; derives her fortune from inherited Walmart family trust shares and continuous dividend distributions." },
-      { rank: 15, name: "Steve Ballmer", worth: 126.0, country: "United States", industry: "Technology", source: "Microsoft", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Joined Microsoft as employee #30 in 1980 with an 8% profit-sharing/equity stake, holding nearly all his ~4% Microsoft shares through its Azure cloud surge." },
-      { rank: 16, name: "Carlos Slim Helú & family", worth: 125.0, country: "Mexico", industry: "Diversified & Telecom", source: "América Móvil, Grupo Carso", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Acquired distressed Mexican industrial assets during the 1982 debt crisis and led the privatization consortium for Telmex, building Latin America's telecom giant." },
-      { rank: 17, name: "Changpeng Zhao", worth: 110.0, country: "Canada", industry: "Crypto & Fintech", source: "Binance", origin: "Self-Made", mechanism: "Crypto / Stablecoin Infrastructure", diagnosis: "Founded Binance in 2017 and retained roughly 90% founder equity in the world's highest-volume cryptocurrency exchange alongside large BNB token holdings." },
-      { rank: 18, name: "Michael Bloomberg", worth: 109.0, country: "United States", industry: "Finance & Investments", source: "Bloomberg LP", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Used a $10M Salomon Brothers severance in 1981 to build the Bloomberg Terminal monopoly, retaining 88% private ownership of Bloomberg LP." },
-      { rank: 19, name: "Bill Gates", worth: 108.0, country: "United States", industry: "Technology", source: "Microsoft, investments", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Microsoft in 1975 and systematically diversified his post-IPO equity through Cascade Investment into railroads, farmland, and industrial equities." },
-      { rank: 20, name: "Françoise Bettencourt Meyers & family", worth: 100.0, country: "France", industry: "Fashion & Retail", source: "L'Oréal", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Granddaughter of L'Oréal founder Eugène Schueller; controls ~35% of the global cosmetics leader through the Bettencourt family holding structure." },
-      { rank: 21, name: "Mukesh Ambani", worth: 99.7, country: "India", industry: "Diversified & Telecom", source: "Reliance Industries", origin: "Inherited", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Inherited half of his father's petrochemicals empire and scaled Reliance Industries into India's dominant telecom (Jio), retail, and refining conglomerate." },
-      { rank: 22, name: "Giancarlo Devasini", worth: 89.3, country: "Italy", industry: "Crypto & Fintech", source: "Tether", origin: "Self-Made", mechanism: "Crypto / Stablecoin Infrastructure", diagnosis: "Co-founded Tether and serves as its largest shareholder (~47% stake), capturing massive U.S. Treasury yield profits generated by USDT reserves." },
-      { rank: 23, name: "Thomas Peterffy", worth: 82.9, country: "United States", industry: "Finance & Investments", source: "Interactive Brokers", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Pioneered electronic options market-making in 1977 and built Interactive Brokers, retaining ~75% ownership of the automated electronic brokerage." },
-      { rank: 24, name: "Julia Koch & family", worth: 81.2, country: "United States", industry: "Diversified & Telecom", source: "Koch, Inc.", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited a 42% stake in privately held conglomerate Koch, Inc. (refining, chemicals, pipelines, forest products) alongside her children after David Koch's passing." },
-      { rank: 25, name: "Charles Koch & family", worth: 73.8, country: "United States", industry: "Diversified & Telecom", source: "Koch, Inc.", origin: "Inherited", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Took over his father's engineering firm in 1967 and compounded it via aggressive reinvestment into a 42% stake in America's second-largest private company." },
-      { rank: 26, name: "Zhang Yiming", worth: 69.3, country: "China", industry: "Technology", source: "ByteDance (TikTok)", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded ByteDance in 2012 and built recommendation-engine giants Toutiao and TikTok/Douyin, holding ~21% private equity with majority voting rights." },
-      { rank: 27, name: "Zhong Shanshan", worth: 68.1, country: "China", industry: "Food & Beverage", source: "Nongfu Spring", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Built bottled-water giant Nongfu Spring and retained an ~84% controlling stake through its 2020 Hong Kong IPO, alongside control of vaccine maker Wantai." },
-      { rank: 28, name: "Jeff Yass", worth: 67.4, country: "United States", industry: "Finance & Investments", source: "Susquehanna International", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Co-founded quantitative trading powerhouse Susquehanna International Group (SIG) and made an early 2012 venture bet on ByteDance worth tens of billions." },
-      { rank: 29, name: "Dieter Schwarz", worth: 67.2, country: "Germany", industry: "Fashion & Retail", source: "Schwarz Group (Lidl)", origin: "Inherited", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Expanded his father's wholesale grocer into Europe's largest discount supermarket empire (Lidl and Kaufland) under a tax-efficient foundation structure." },
-      { rank: 30, name: "Germán Larrea Mota Velasco & family", worth: 67.1, country: "Mexico", industry: "Metals & Mining", source: "Grupo México", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Controls Grupo México, one of the world's largest copper producers, benefiting from rising global electrification and grid demand." },
-      { rank: 31, name: "Gautam Adani", worth: 63.8, country: "India", industry: "Diversified & Telecom", source: "Adani Group", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Built India's largest private ports, airports, power transmission, and green-energy conglomerate through debt-financed infrastructure concessions." },
-      { rank: 32, name: "Tadashi Yanai & family", worth: 61.8, country: "Japan", industry: "Fashion & Retail", source: "Fast Retailing (Uniqlo)", origin: "Inherited", mechanism: "Self-Made Founder Equity", diagnosis: "Turned his father's single tailor shop into global apparel powerhouse Fast Retailing (Uniqlo), retaining roughly 44% family ownership." },
-      { rank: 33, name: "Ma Huateng (Pony Ma)", worth: 53.8, country: "China", industry: "Technology", source: "Tencent", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Tencent in 1998 and scaled WeChat and global gaming investments while retaining ~8.4% equity in the Chinese tech titan." },
-      { rank: 34, name: "Robin Zeng", worth: 53.2, country: "Hong Kong", industry: "Manufacturing & Industrial", source: "CATL", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded Contemporary Amperex Technology (CATL) in 2011, dominating global EV lithium-ion battery supply for Tesla, BMW, and Volkswagen." },
-      { rank: 35, name: "Iris Fontbona & family", worth: 52.6, country: "Chile", industry: "Metals & Mining", source: "Antofagasta, Quiñenco", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited control of Chilean copper giant Antofagasta and conglomerate Quiñenco from her late husband Andrónico Luksic." },
-      { rank: 36, name: "Masayoshi Son", worth: 51.5, country: "Japan", industry: "Technology", source: "SoftBank Group", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Founded SoftBank in 1981 and compounded early bets on Yahoo, Alibaba, and Arm Holdings via leveraged telecom cash flows and the Vision Fund." },
-      { rank: 37, name: "Ken Griffin", worth: 49.8, country: "United States", industry: "Finance & Investments", source: "Citadel", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Started trading convertible bonds from his Harvard dorm in 1987; owns ~80% of Citadel (hedge fund) and Citadel Securities (electronic market maker)." },
-      { rank: 38, name: "Jacqueline Mars", worth: 49.1, country: "United States", industry: "Food & Beverage", source: "Mars, Inc.", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Granddaughter of Mars founder Frank Mars; owns one-third of privately held confectionery and pet-care giant Mars, Inc." },
-      { rank: 38, name: "John Mars", worth: 49.1, country: "United States", industry: "Food & Beverage", source: "Mars, Inc.", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Grandson of Frank Mars; holds a one-third family stake in Mars, Inc. (M&M's, Snickers, Pedigree, Royal Canin)." },
-      { rank: 40, name: "Lukas Walton", worth: 48.9, country: "United States", industry: "Fashion & Retail", source: "Walmart", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Grandson of Sam Walton; inherited one-third of his late father John Walton's estate, including major Walmart and First Solar stakes." },
-      { rank: 41, name: "Giovanni Ferrero", worth: 48.8, country: "Italy", industry: "Food & Beverage", source: "Ferrero Group", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited and expanded Italy's family-owned confectionery giant (Nutella, Ferrero Rocher, Kinder) via major U.S. acquisitions." },
-      { rank: 42, name: "Li Ka-shing", worth: 47.0, country: "Hong Kong", industry: "Diversified & Telecom", source: "CK Hutchison, CK Asset", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Started with a plastics factory in 1950 and reinvested cash flows into Hong Kong real estate, global ports, telecoms, and European utilities." },
-      { rank: 43, name: "Mark Mateschitz", worth: 45.8, country: "Austria", industry: "Food & Beverage", source: "Red Bull", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Sole heir to Red Bull co-founder Dietrich Mateschitz, inheriting a 49% stake in the global energy-drink marketing powerhouse." },
-      { rank: 44, name: "Gianluigi Aponte", worth: 44.5, country: "Switzerland", industry: "Logistics & Shipping", source: "MSC", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Bought a single cargo ship in 1970 with his wife and bootstrapped Mediterranean Shipping Company (MSC) into the world's largest container line." },
-      { rank: 44, name: "Rafaela Aponte-Diamant", worth: 44.5, country: "Switzerland", industry: "Logistics & Shipping", source: "MSC", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded MSC with husband Gianluigi Aponte; holds an equal 50% private equity stake in the global shipping and cruise giant." },
-      { rank: 46, name: "Andrea Pignataro", worth: 42.6, country: "Italy", industry: "Technology", source: "ION Group", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Former Salomon Brothers bond trader who built financial software and data giant ION Group via debt-financed roll-ups of banking software firms." },
-      { rank: 47, name: "Klaus-Michael Kühne", worth: 41.9, country: "Germany", industry: "Logistics & Shipping", source: "Kühne + Nagel", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Majority owner of global freight forwarder Kühne + Nagel (founded by his grandfather) plus major stakes in Hapag-Lloyd and Lufthansa." },
-      { rank: 48, name: "Thomas Frist Jr. & family", worth: 41.1, country: "United States", industry: "Healthcare", source: "HCA Healthcare", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Hospital Corporation of America (HCA) in 1968 and scaled it into the largest for-profit hospital operator in the U.S." },
-      { rank: 49, name: "Alain Wertheimer", worth: 39.4, country: "France", industry: "Fashion & Retail", source: "Chanel", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Co-owns 100% of privately held luxury house Chanel with his brother Gérard, inherited from their grandfather who backed Coco Chanel." },
-      { rank: 49, name: "Gérard Wertheimer", worth: 39.4, country: "France", industry: "Fashion & Retail", source: "Chanel", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Co-owns 50% of Chanel alongside brother Alain, collecting multi-billion-dollar annual dividends from luxury couture and fragrance." },
-      { rank: 51, name: "Savitri Jindal & family", worth: 39.1, country: "India", industry: "Metals & Mining", source: "O.P. Jindal Group", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Matriarch of India's Jindal Group steel, power, and infrastructure conglomerate founded by her late husband Om Prakash Jindal." },
-      { rank: 52, name: "Stephen Schwarzman", worth: 38.3, country: "United States", industry: "Finance & Investments", source: "Blackstone", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Co-founded Blackstone in 1985 with $400k and built the world's largest alternative asset manager ($1T+ AUM), owning ~20% of the firm." },
-      { rank: 53, name: "Paolo Ardoino", worth: 38.0, country: "Italy", industry: "Crypto & Fintech", source: "Tether", origin: "Self-Made", mechanism: "Crypto / Stablecoin Infrastructure", diagnosis: "CEO and major equity holder (~20%) of Tether, capturing massive net interest margin on USDT's Treasury-backed stablecoin float." },
-      { rank: 53, name: "Jean-Louis van der Velde", worth: 38.0, country: "Netherlands", industry: "Crypto & Fintech", source: "Tether, Bitfinex", origin: "Self-Made", mechanism: "Crypto / Stablecoin Infrastructure", diagnosis: "Co-founder and ~20% shareholder of Tether and sister exchange Bitfinex, riding stablecoin global dollar adoption." },
-      { rank: 55, name: "William Ding", worth: 37.9, country: "China", industry: "Technology", source: "NetEase", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded NetEase in 1997 and built one of China's largest online gaming publishers, retaining over 40% founder equity." },
-      { rank: 56, name: "Miriam Adelson & family", worth: 37.5, country: "United States", industry: "Diversified & Telecom", source: "Las Vegas Sands", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited a majority stake in casino operator Las Vegas Sands (Macao and Singapore resorts) from her late husband Sheldon Adelson." },
-      { rank: 57, name: "Alexey Mordashov & family", worth: 37.0, country: "Russia", industry: "Metals & Mining", source: "Severstal", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Acquired controlling shares of Russian steelmaker Severstal during 1990s post-Soviet privatization and expanded into mining and telecoms." },
-      { rank: 58, name: "Colin Huang", worth: 36.6, country: "China", industry: "Technology", source: "PDD Holdings (Temu)", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded e-commerce disruptor Pinduoduo (and cross-border app Temu) in 2015, retaining roughly 25% equity in PDD Holdings." },
-      { rank: 59, name: "Eduardo Saverin", worth: 35.9, country: "Brazil", industry: "Technology", source: "Meta, investments", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Facebook in 2004; retained ~2% of Meta post-settlement and deployed proceeds into Southeast Asian venture firm B Capital." },
-      { rank: 60, name: "Eric Schmidt", worth: 35.5, country: "United States", industry: "Technology", source: "Google / Alphabet", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Recruited as Google's CEO in 2001 with an early executive equity package, compounding his Alphabet shares and AI venture investments." },
-      { rank: 61, name: "Idan Ofer", worth: 34.6, country: "Israel", industry: "Logistics & Shipping", source: "Shipping, energy", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited half of shipping magnate Sammy Ofer's empire, expanding Eastern Pacific Shipping, Kenon Holdings, and Israel Corp." },
-      { rank: 62, name: "Eyal Ofer", worth: 33.6, country: "Israel", industry: "Diversified & Telecom", source: "Real estate, shipping", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited the other half of Sammy Ofer's maritime and banking fortune, building Monaco-based Ofer Global and Zodiac Maritime." },
-      { rank: 63, name: "He Xiangjian & family", worth: 33.2, country: "China", industry: "Manufacturing & Industrial", source: "Midea Group", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Started a bottle-lid workshop in 1968 and built Midea Group into the world's largest home-appliance and robotics manufacturer." },
-      { rank: 63, name: "Abigail Johnson", worth: 33.2, country: "United States", industry: "Finance & Investments", source: "Fidelity Investments", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Third-generation CEO of Fidelity Investments (founded by her grandfather), holding an estimated 28.5% family stake in the mutual fund giant." },
-      { rank: 63, name: "Zheng Shuliang & family", worth: 33.2, country: "China", industry: "Metals & Mining", source: "China Hongqiao Group", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Matriarch of the family controlling China Hongqiao Group, one of the world's largest aluminum producers." },
-      { rank: 66, name: "Marilyn Simons & family", worth: 32.5, country: "United States", industry: "Finance & Investments", source: "Renaissance Technologies", origin: "Inherited", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Widow of quantitative investing pioneer Jim Simons, who built Renaissance Technologies' Medallion Fund—history's highest-returning quant fund." },
-      { rank: 67, name: "Robert Pera", worth: 31.7, country: "United States", industry: "Technology", source: "Ubiquiti", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Left Apple in 2005 to launch wireless networking hardware maker Ubiquiti, retaining over 90% of the company's public shares." },
-      { rank: 68, name: "Phil Knight & family", worth: 31.1, country: "United States", industry: "Fashion & Retail", source: "Nike", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Blue Ribbon Sports (Nike) in 1964 with $500 and built the world's dominant athletic footwear and apparel brand." },
-      { rank: 68, name: "Michal Strnad", worth: 31.1, country: "Czech Republic", industry: "Manufacturing & Industrial", source: "Czechoslovak Group", origin: "Inherited", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Took over Czechoslovak Group from his father and scaled ammunition, defense vehicles, and aerospace manufacturing across Europe." },
-      { rank: 70, name: "Lakshmi Mittal", worth: 31.0, country: "India", industry: "Metals & Mining", source: "ArcelorMittal", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Consolidated distressed state steel mills across four continents via leveraged acquisitions, culminating in the 2006 ArcelorMittal merger." },
-      { rank: 71, name: "Elaine Marshall & family", worth: 30.9, country: "United States", industry: "Diversified & Telecom", source: "Koch, Inc.", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Controls roughly 16% of privately held Koch, Inc. inherited through her late husband E. Pierce Marshall." },
-      { rank: 71, name: "Shiv Nadar", worth: 30.9, country: "India", industry: "Technology", source: "HCL Technologies", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded HCL in a Delhi garage in 1976 and grew HCL Technologies into one of India's largest global IT services exporters." },
-      { rank: 73, name: "Henry Samueli", worth: 30.8, country: "United States", industry: "Technology", source: "Broadcom", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded semiconductor giant Broadcom in 1991, benefiting from Broadcom's custom AI chip and VMware enterprise software boom." },
-      { rank: 74, name: "Melinda French Gates", worth: 30.3, country: "United States", industry: "Technology", source: "Microsoft, investments", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Former Microsoft general manager who received multi-billion-dollar stock transfers from her 2021 divorce settlement with Bill Gates." },
-      { rank: 75, name: "Stefan Quandt", worth: 30.1, country: "Germany", industry: "Manufacturing & Industrial", source: "BMW", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited a 23.6% controlling stake in German luxury automaker BMW from his late mother Johanna Quandt." },
-      { rank: 75, name: "Reinhold Würth & family", worth: 30.1, country: "Germany", industry: "Manufacturing & Industrial", source: "Würth Group", origin: "Inherited", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Took over his father's two-person screw wholesaler at age 19 in 1954 and built a global B2B fastening and assembly giant." },
-      { rank: 77, name: "Lyndal Stephens Greth & family", worth: 29.6, country: "United States", industry: "Energy", source: "Endeavor Energy", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited Permian Basin oil producer Endeavor Energy Resources from father Autry Stephens prior to its $26B merger with Diamondback Energy." },
-      { rank: 78, name: "Len Blavatnik", worth: 29.5, country: "United States", industry: "Diversified & Telecom", source: "Access Industries", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Emigrated from the Soviet Union, made billions in post-Soviet aluminum/oil privatizations, and acquired LyondellBasell and Warner Music Group." },
-      { rank: 79, name: "Susanne Klatten", worth: 29.3, country: "Germany", industry: "Manufacturing & Industrial", source: "BMW, Altana", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Holds a 19.1% inherited stake in BMW alongside 100% ownership of specialty chemicals manufacturer Altana." },
-      { rank: 79, name: "Vladimir Potanin", worth: 29.3, country: "Russia", industry: "Metals & Mining", source: "Norilsk Nickel", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Architect of Russia's 1990s 'loans-for-shares' auctions, acquiring a controlling stake in global palladium and nickel giant Nornickel." },
-      { rank: 81, name: "Vagit Alekperov", worth: 29.2, country: "Russia", industry: "Energy", source: "Lukoil", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Former Soviet deputy oil minister who consolidated state oil fields into private Russian oil major Lukoil, retaining ~28% equity." },
-      { rank: 81, name: "François Pinault & family", worth: 29.2, country: "France", industry: "Fashion & Retail", source: "Kering", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Started in timber trading in 1963 and assembled luxury conglomerate Kering (Gucci, Saint Laurent, Bottega Veneta, Balenciaga)." },
-      { rank: 83, name: "Jack Ma", worth: 29.1, country: "China", industry: "Technology", source: "Alibaba", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Alibaba in his Hangzhou apartment in 1999, building China's dominant e-commerce, cloud, and Ant Group fintech ecosystem." },
-      { rank: 84, name: "Prajogo Pangestu", worth: 28.6, country: "Indonesia", industry: "Energy", source: "Barito Pacific", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Started in Indonesian timber before pivoting Barito Pacific into petrochemicals, geothermal energy, and coal mining." },
-      { rank: 84, name: "MacKenzie Scott", worth: 28.6, country: "United States", industry: "Technology", source: "Amazon", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Early Amazon contributor who received a 4% Amazon stake in her 2019 divorce settlement and has since donated over $17B to philanthropy." },
-      { rank: 86, name: "Aliko Dangote", worth: 28.5, country: "Nigeria", industry: "Manufacturing & Industrial", source: "Dangote Cement", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Built Africa's largest cement producer (Dangote Cement) and financed the continent's largest single-train oil refinery in Lagos." },
-      { rank: 87, name: "Peter Thiel", worth: 28.4, country: "United States", industry: "Technology", source: "Palantir, Founders Fund", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Co-founded PayPal and Palantir, wrote Facebook's first outside angel check ($500k in a Roth IRA), and leads VC firm Founders Fund." },
-      { rank: 88, name: "Emmanuel Besnier", worth: 28.3, country: "France", industry: "Food & Beverage", source: "Lactalis", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "CEO and majority family heir of Lactalis, the world's largest dairy group (President, Parmalat, Kraft natural cheese brands)." },
-      { rank: 88, name: "Leonid Mikhelson & family", worth: 28.3, country: "Russia", industry: "Energy", source: "Novatek", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Transformed a Soviet pipeline construction trust into Novatek, Russia's largest independent natural gas and LNG producer." },
-      { rank: 90, name: "Daniel Gilbert", worth: 28.0, country: "United States", industry: "Finance & Investments", source: "Rocket Companies", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded Rock Financial (Quicken Loans / Rocket Mortgage) in 1985 and retained over 70% ownership through its 2020 IPO." },
-      { rank: 90, name: "Lei Jun", worth: 28.0, country: "China", industry: "Technology", source: "Xiaomi", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Xiaomi in 2010 and scaled it from smartphones into smart home appliances and electric vehicles (Xiaomi SU7)." },
-      { rank: 90, name: "Andreas von Bechtolsheim & family", worth: 28.0, country: "Germany", industry: "Technology", source: "Arista Networks", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Co-founded Sun Microsystems, wrote Google's first $100k seed check, and co-founded AI data-center networking leader Arista Networks." },
-      { rank: 93, name: "Pham Nhat Vuong", worth: 27.7, country: "Vietnam", industry: "Diversified & Telecom", source: "Vingroup", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Made his initial capital in Ukrainian instant noodles before returning to Vietnam to build real estate, retail, and EV conglomerate Vingroup (VinFast)." },
-      { rank: 94, name: "Vicky Safra & family", worth: 27.1, country: "Brazil", industry: "Finance & Investments", source: "J. Safra Group", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Inherited the J. Safra Group private banking and real estate empire from her late husband Joseph Safra." },
-      { rank: 95, name: "Jay Y. Lee", worth: 27.0, country: "South Korea", industry: "Technology", source: "Samsung", origin: "Inherited", mechanism: "Inherited / Multi-Generational Stake", diagnosis: "Third-generation executive chairman of Samsung Electronics, inheriting core equity stakes across Samsung's semiconductor and chaebol affiliates." },
-      { rank: 95, name: "Cyrus Poonawalla", worth: 27.0, country: "India", industry: "Healthcare", source: "Serum Institute of India", origin: "Self-Made", mechanism: "Self-Made Founder Equity", diagnosis: "Founded Serum Institute of India in 1966, building the world's largest vaccine manufacturer by volume." },
-      { rank: 97, name: "Rick Cohen & family", worth: 26.1, country: "United States", industry: "Food & Beverage", source: "C&S Wholesale Grocers, Symbotic", origin: "Inherited", mechanism: "Self-Made Founder Equity", diagnosis: "Expanded his family's grocery wholesaler and incubated AI warehouse-automation robotics company Symbotic, retaining majority control." },
-      { rank: 98, name: "Israel Englander", worth: 25.8, country: "United States", industry: "Finance & Investments", source: "Millennium Management", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Founded multi-strategy hedge fund Millennium Management in 1989 with $35M, scaling it to $70B+ AUM via hundreds of autonomous trading pods." },
-      { rank: 99, name: "Suleiman Kerimov & family", worth: 25.7, country: "Russia", industry: "Metals & Mining", source: "Polyus Gold, investments", origin: "Self-Made", mechanism: "Quantitative / Hedge Fund & Trading Carry", diagnosis: "Built wealth through leveraged investments in Russian blue-chip banks/energy and controlling shares in Russia's largest gold producer, Polyus." },
-      { rank: 100, name: "Dilip Shanghvi", worth: 25.6, country: "India", industry: "Healthcare", source: "Sun Pharmaceutical", origin: "Self-Made", mechanism: "Conglomerate / Industrial Roll-up", diagnosis: "Started Sun Pharma in 1983 with $200 and grew it via generic drug expansion and serial acquisitions into India's largest pharmaceutical company." }
+    let allRecords = [];
+    let filtered = [];
+    let currentPage = 1;
+
+    const FALLBACK = [
+      { rank: 1, name: "Elon Musk", netWorthB: 839.0, country: "United States", state: "Texas", industry: "Technology", source: "Tesla, SpaceX, xAI", origin: "Self-Made", mechanism: "Founder Equity & Multi-Company Compounding", bio: "Run fetch_billionaires.py to populate all 3,400+ live entries into data/billionaires.json." }
     ];
 
-    // Total cohort benchmark ($B)
-    const TOTAL_COHORT_WEALTH = BILLIONAIRES_2026.reduce((sum, p) => sum + p.worth, 0);
-
-    // Application State
-    const state = {
-      search: "",
-      country: "ALL",
-      industry: "ALL",
-      origin: "ALL",
-      sort: "rank-asc",
-      view: "table" // 'table' | 'card'
-    };
-
-    // DOM Elements
-    const els = {
-      searchInput: document.getElementById("searchInput"),
-      countryFilter: document.getElementById("countryFilter"),
-      industryFilter: document.getElementById("industryFilter"),
-      originFilter: document.getElementById("originFilter"),
-      sortSelect: document.getElementById("sortSelect"),
-      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
-      emptyResetBtn: document.getElementById("emptyResetBtn"),
-      exportCsvBtn: document.getElementById("exportCsvBtn"),
-      tableViewBtn: document.getElementById("tableViewBtn"),
-      cardViewBtn: document.getElementById("cardViewBtn"),
-      tableViewContainer: document.getElementById("tableViewContainer"),
-      cardViewContainer: document.getElementById("cardViewContainer"),
-      billionaireTableBody: document.getElementById("billionaireTableBody"),
-      emptyState: document.getElementById("emptyState"),
-      showingCount: document.getElementById("showingCount"),
-      // KPIs
-      kpiCountBadge: document.getElementById("kpiCountBadge"),
-      kpiTotalWealth: document.getElementById("kpiTotalWealth"),
-      kpiShareTotal: document.getElementById("kpiShareTotal"),
-      kpiSelfMadeRatio: document.getElementById("kpiSelfMadeRatio"),
-      kpiSelfMadeBar: document.getElementById("kpiSelfMadeBar"),
-      kpiInheritedBar: document.getElementById("kpiInheritedBar"),
-      kpiAvgWealth: document.getElementById("kpiAvgWealth"),
-      kpiMedianWealth: document.getElementById("kpiMedianWealth"),
-      kpiTopMechanism: document.getElementById("kpiTopMechanism"),
-      kpiTopMechanismSub: document.getElementById("kpiTopMechanismSub"),
-      // Charts
-      sectorChartContainer: document.getElementById("sectorChartContainer"),
-      mechanismChartContainer: document.getElementById("mechanismChartContainer"),
-      // Modal
-      diagnosticModal: document.getElementById("diagnosticModal"),
-      closeModalBtn: document.getElementById("closeModalBtn"),
-      closeModalFooterBtn: document.getElementById("closeModalFooterBtn"),
-      modalRank: document.getElementById("modalRank"),
-      modalOriginBadge: document.getElementById("modalOriginBadge"),
-      modalCountry: document.getElementById("modalCountry"),
-      modalName: document.getElementById("modalName"),
-      modalSource: document.getElementById("modalSource"),
-      modalWorth: document.getElementById("modalWorth"),
-      modalShare: document.getElementById("modalShare"),
-      modalIndustry: document.getElementById("modalIndustry"),
-      modalMechanism: document.getElementById("modalMechanism"),
-      modalDiagnosis: document.getElementById("modalDiagnosis"),
-      modalValueDriver: document.getElementById("modalValueDriver"),
-      modalControlProfile: document.getElementById("modalControlProfile"),
-      // Toast
-      toastBanner: document.getElementById("toastBanner"),
-      toastMessage: document.getElementById("toastMessage")
-    };
-
-    // Mechanism metadata lookup for diagnostic insights
-    const MECHANISM_PROFILES = {
-      "Self-Made Founder Equity": {
-        short: "Founder Equity",
-        color: "bg-emerald-400",
-        badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-        driver: "Retained founder equity (typically 3%–85%) through hyper-scaling platform monopolies or category-defining enterprises.",
-        control: "Often protected by dual-class super-voting stock, founder board seats, or majority private ownership."
-      },
-      "Inherited / Multi-Generational Stake": {
-        short: "Multi-Gen Heir",
-        color: "bg-indigo-400",
-        badgeClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-        driver: "Multi-generational compounding of controlling family equity blocks, trusts, and dividend reinvestment.",
-        control: "Governed via family holding companies, foundations, and long-term voting trusts."
-      },
-      "Conglomerate / Industrial Roll-up": {
-        short: "Industrial Roll-up",
-        color: "bg-amber-400",
-        badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-        driver: "Serial M&A acquisitions, privatization consolidations, and cross-sector cash-flow redeployment.",
-        control: "Holding-company pyramid structures with high operating leverage and conglomerate synergies."
-      },
-      "Quantitative / Hedge Fund & Trading Carry": {
-        short: "Hedge Fund / Trading",
-        color: "bg-sky-400",
-        badgeClass: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-        driver: "Performance carry (20%+), proprietary algorithmic market-making, insurance float, or early venture capital carry.",
-        control: "General partner ownership of asset management firms and compounded personal GP capital."
-      },
-      "Crypto / Stablecoin Infrastructure": {
-        short: "Crypto / Stablecoin",
-        color: "bg-purple-400",
-        badgeClass: "bg-purple-500/15 text-purple-300 border-purple-500/30",
-        driver: "High-margin exchange transaction fees and Treasury yield capture on global stablecoin reserves.",
-        control: "Concentrated private founder equity in offshore/global digital asset infrastructure entities."
+    async function init() {
+      try {
+        const res = await fetch("./data/billionaires.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("JSON not found");
+        const data = await res.json();
+        allRecords = data.records || [];
+        document.getElementById("statusText").textContent =
+          `Loaded ${allRecords.length.toLocaleString()} global billionaires · Updated ${data.updatedAt}`;
+      } catch (e) {
+        allRecords = FALLBACK;
+        document.getElementById("statusText").textContent =
+          "Showing fallback preview — run fetch_billionaires.py (or GitHub Action) to populate data/billionaires.json.";
       }
-    };
-
-    // Helper: Format USD Billions
-    function formatBillions(val) {
-      return `$${val.toFixed(1)}B`;
+      populateFilters();
+      applyFilters();
     }
 
-    // Helper: Show non-blocking toast message
-    let toastTimeout;
-    function showToast(msg) {
-      els.toastMessage.textContent = msg;
-      els.toastBanner.classList.remove("hidden");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        els.toastBanner.classList.add("hidden");
-      }, 3200);
+    function populateFilters() {
+      const countries = [...new Set(allRecords.map(r => r.country).filter(Boolean))].sort();
+      const industries = [...new Set(allRecords.map(r => r.industry).filter(Boolean))].sort();
+      const cSel = document.getElementById("countryFilter");
+      const iSel = document.getElementById("industryFilter");
+      countries.forEach(c => cSel.insertAdjacentHTML("beforeend", `<option value="${c}">${c}</option>`));
+      industries.forEach(i => iSel.insertAdjacentHTML("beforeend", `<option value="${i}">${i}</option>`));
     }
 
-    // Filter and Sort Pipeline
-    function getFilteredData() {
-      const q = state.search.trim().toLowerCase();
-      const majorCountries = ["United States", "China", "Hong Kong", "India", "France", "Germany", "Russia", "Italy"];
+    function applyFilters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const country = document.getElementById("countryFilter").value;
+      const industry = document.getElementById("industryFilter").value;
+      const origin = document.getElementById("originFilter").value;
 
-      let list = BILLIONAIRES_2026.filter(person => {
-        // Search query
+      filtered = allRecords.filter(r => {
+        if (country && r.country !== country) return false;
+        if (industry && r.industry !== industry) return false;
+        if (origin && r.origin !== origin) return false;
         if (q) {
-          const hay = `${person.name} ${person.source} ${person.country} ${person.industry} ${person.mechanism}`.toLowerCase();
+          const hay = `${r.name} ${r.source} ${r.country} ${r.state || ""} ${r.city || ""} ${r.industry}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
-
-        // Country filter
-        if (state.country !== "ALL") {
-          if (state.country === "China & HK") {
-            if (person.country !== "China" && person.country !== "Hong Kong") return false;
-          } else if (state.country === "OTHER") {
-            if (majorCountries.includes(person.country)) return false;
-          } else {
-            if (person.country !== state.country) return false;
-          }
-        }
-
-        // Industry filter
-        if (state.industry !== "ALL" && person.industry !== state.industry) {
-          return false;
-        }
-
-        // Origin / Mechanism filter
-        if (state.origin !== "ALL") {
-          if (state.origin === "Self-Made" || state.origin === "Inherited") {
-            if (person.origin !== state.origin) return false;
-          } else {
-            if (person.mechanism !== state.origin) return false;
-          }
-        }
-
         return true;
       });
 
-      // Sorting
-      list.sort((a, b) => {
-        switch (state.sort) {
-          case "worth-asc":
-            return a.worth - b.worth;
-          case "country-asc":
-            return a.country.localeCompare(b.country) || b.worth - a.worth;
-          case "origin-asc":
-            return a.origin.localeCompare(b.origin) || b.worth - a.worth;
-          case "industry-asc":
-            return a.industry.localeCompare(b.industry) || b.worth - a.worth;
-          case "rank-asc":
-          default:
-            return b.worth - a.worth || a.rank - b.rank;
-        }
-      });
-
-      return list;
+      currentPage = 1;
+      updateKPIs();
+      renderPage();
     }
 
-    // Update KPI Cards
-    function renderKPIs(filtered) {
-      const count = filtered.length;
-      const totalWorth = filtered.reduce((acc, p) => acc + p.worth, 0);
-      const sharePct = ((totalWorth / TOTAL_COHORT_WEALTH) * 100).toFixed(1);
+    function updateKPIs() {
+      const totalWorth = filtered.reduce((acc, r) => acc + (r.netWorthB || 0), 0);
+      const selfCount = filtered.filter(r => r.origin === "Self-Made").length;
+      const selfPct = filtered.length ? Math.round((selfCount / filtered.length) * 100) : 0;
 
-      els.kpiCountBadge.textContent = `${count} / ${BILLIONAIRES_2026.length}`;
-      els.kpiTotalWealth.textContent = formatBillions(totalWorth);
-      els.kpiShareTotal.textContent = `${sharePct}% of Top-100 Global Wealth`;
-      els.showingCount.textContent = count;
+      const sectorCounts = {};
+      filtered.forEach(r => { sectorCounts[r.industry] = (sectorCounts[r.industry] || 0) + 1; });
+      const topSector = Object.entries(sectorCounts).sort((a, b) => b[1] - a[1])[0];
 
-      if (count === 0) {
-        els.kpiSelfMadeRatio.textContent = "0%";
-        els.kpiSelfMadeBar.style.width = "0%";
-        els.kpiInheritedBar.style.width = "0%";
-        els.kpiAvgWealth.textContent = "$0.0B";
-        els.kpiMedianWealth.innerHTML = `Median: <span class="font-mono text-slate-200">$0.0B</span>`;
-        els.kpiTopMechanism.textContent = "—";
-        els.kpiTopMechanismSub.textContent = "No entries in current view";
-        return;
-      }
-
-      // Self-Made vs Inherited
-      const selfMadeCount = filtered.filter(p => p.origin === "Self-Made").length;
-      const selfMadePct = Math.round((selfMadeCount / count) * 100);
-      const inheritedPct = 100 - selfMadePct;
-
-      els.kpiSelfMadeRatio.textContent = `${selfMadePct}%`;
-      els.kpiSelfMadeBar.style.width = `${selfMadePct}%`;
-      els.kpiInheritedBar.style.width = `${inheritedPct}%`;
-
-      // Average & Median
-      const avg = totalWorth / count;
-      const sortedWorths = [...filtered].map(p => p.worth).sort((a, b) => a - b);
-      const mid = Math.floor(sortedWorths.length / 2);
-      const median = sortedWorths.length % 2 !== 0
-        ? sortedWorths[mid]
-        : (sortedWorths[mid - 1] + sortedWorths[mid]) / 2;
-
-      els.kpiAvgWealth.textContent = formatBillions(avg);
-      els.kpiMedianWealth.innerHTML = `Median: <span class="font-mono text-slate-200">${formatBillions(median)}</span>`;
-
-      // Top Mechanism by Dollar Value
-      const mechTotals = {};
-      filtered.forEach(p => {
-        mechTotals[p.mechanism] = (mechTotals[p.mechanism] || 0) + p.worth;
-      });
-      const topMech = Object.entries(mechTotals).sort((a, b) => b[1] - a[1])[0];
-      const topMechPct = ((topMech[1] / totalWorth) * 100).toFixed(0);
-      const profile = MECHANISM_PROFILES[topMech[0]];
-
-      els.kpiTopMechanism.textContent = profile ? profile.short : topMech[0];
-      els.kpiTopMechanismSub.textContent = `${formatBillions(topMech[1])} (${topMechPct}% of filtered capital)`;
+      document.getElementById("kpiCount").textContent = filtered.length.toLocaleString();
+      document.getElementById("kpiWorth").textContent =
+        totalWorth >= 1000 ? `$${(totalWorth / 1000).toFixed(2)}T` : `$${totalWorth.toFixed(1)}B`;
+      document.getElementById("kpiSelfMade").textContent = `${selfPct}% (${selfCount.toLocaleString()})`;
+      document.getElementById("kpiTopSector").textContent = topSector ? `${topSector[0]} (${topSector[1]})` : "—";
     }
 
-    // Render Interactive Diagnostic Charts
-    function renderCharts(filtered) {
-      // 1. Industry Breakdown
-      const sectorMap = {};
-      filtered.forEach(p => {
-        if (!sectorMap[p.industry]) sectorMap[p.industry] = { worth: 0, count: 0 };
-        sectorMap[p.industry].worth += p.worth;
-        sectorMap[p.industry].count += 1;
-      });
+    function renderPage() {
+      const pageSize = parseInt(document.getElementById("pageSizeSelect").value, 10);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
 
-      const sectors = Object.entries(sectorMap).sort((a, b) => b[1].worth - a[1].worth);
-      const maxSectorWorth = sectors.length ? sectors[0][1].worth : 1;
+      const start = (currentPage - 1) * pageSize;
+      const slice = filtered.slice(start, start + pageSize);
+      const tbody = document.getElementById("tableBody");
 
-      if (sectors.length === 0) {
-        els.sectorChartContainer.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">No sector data to display.</p>`;
-      } else {
-        els.sectorChartContainer.innerHTML = sectors.map(([industry, data]) => {
-          const pctWidth = Math.max(4, Math.round((data.worth / maxSectorWorth) * 100));
-          const isSelected = state.industry === industry;
-          return `
-            <button type="button" data-filter-industry="${industry}"
-              class="w-full text-left group focus:outline-none cursor-pointer">
-              <div class="flex items-center justify-between text-xs mb-1">
-                <span class="font-medium ${isSelected ? 'text-amber-300 font-bold' : 'text-slate-300 group-hover:text-white'} transition">
-                  ${industry} <span class="text-slate-500 font-mono text-[11px]">(${data.count})</span>
-                </span>
-                <span class="font-mono font-semibold text-slate-200">${formatBillions(data.worth)}</span>
-              </div>
-              <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800/80">
-                <div class="h-full rounded-full transition-all duration-300 ${isSelected ? 'bg-amber-400' : 'bg-gradient-to-r from-sky-500 to-emerald-400 group-hover:brightness-110'}"
-                  style="width: ${pctWidth}%"></div>
-              </div>
-            </button>
-          `;
-        }).join("");
-      }
+      tbody.innerHTML = slice.map((r, idx) => `
+        <tr onclick="openModal(${start + idx})">
+          <td>#${r.rank}</td>
+          <td><strong>${r.name}</strong></td>
+          <td>$${Number(r.netWorthB).toFixed(2)}B</td>
+          <td>${r.country}${r.state ? ` (${r.state})` : ""}</td>
+          <td>${r.industry}</td>
+          <td>${r.source}</td>
+          <td><span class="badge ${r.origin === "Self-Made" ? "self" : "inh"}">${r.origin}</span></td>
+        </tr>
+      `).join("");
 
-      // 2. Mechanism Breakdown
-      const totalFilteredWorth = filtered.reduce((acc, p) => acc + p.worth, 0) || 1;
-      const mechMap = {};
-      filtered.forEach(p => {
-        if (!mechMap[p.mechanism]) mechMap[p.mechanism] = { worth: 0, count: 0 };
-        mechMap[p.mechanism].worth += p.worth;
-        mechMap[p.mechanism].count += 1;
-      });
-
-      const mechanisms = Object.entries(mechMap).sort((a, b) => b[1].worth - a[1].worth);
-
-      if (mechanisms.length === 0) {
-        els.mechanismChartContainer.innerHTML = `<p class="text-xs text-slate-500 py-8 text-center">No mechanism data to display.</p>`;
-      } else {
-        els.mechanismChartContainer.innerHTML = mechanisms.map(([mech, data]) => {
-          const share = ((data.worth / totalFilteredWorth) * 100).toFixed(1);
-          const profile = MECHANISM_PROFILES[mech] || { short: mech, color: "bg-slate-400" };
-          const isSelected = state.origin === mech;
-          return `
-            <button type="button" data-filter-mechanism="${mech}"
-              class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-slate-800 border-amber-400/60' : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700'}">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${profile.color}"></span>
-                  <span class="font-semibold text-slate-200">${profile.short}</span>
-                  <span class="text-[11px] font-mono text-slate-500">${data.count} ppl</span>
-                </div>
-                <div class="font-mono text-xs">
-                  <span class="text-white font-bold">${formatBillions(data.worth)}</span>
-                  <span class="text-slate-400 ml-1">(${share}%)</span>
-                </div>
-              </div>
-              <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-                <div class="h-full ${profile.color} rounded-full transition-all duration-300" style="width: ${share}%"></div>
-              </div>
-            </button>
-          `;
-        }).join("");
-      }
-
-      // Bind interactive chart click filters
-      els.sectorChartContainer.querySelectorAll("[data-filter-industry]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const val = btn.getAttribute("data-filter-industry");
-          state.industry = state.industry === val ? "ALL" : val;
-          els.industryFilter.value = state.industry;
-          updateDashboard();
-        });
-      });
-
-      els.mechanismChartContainer.querySelectorAll("[data-filter-mechanism]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const val = btn.getAttribute("data-filter-mechanism");
-          state.origin = state.origin === val ? "ALL" : val;
-          els.originFilter.value = state.origin;
-          updateDashboard();
-        });
-      });
+      document.getElementById("pageInfo").textContent =
+        `Showing ${filtered.length ? start + 1 : 0}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length.toLocaleString()} (Page ${currentPage} of ${totalPages})`;
+      document.getElementById("prevBtn").disabled = currentPage <= 1;
+      document.getElementById("nextBtn").disabled = currentPage >= totalPages;
     }
 
-    // Render Table & Card Views
-    function renderEntries(filtered) {
-      if (filtered.length === 0) {
-        els.tableViewContainer.classList.add("hidden");
-        els.cardViewContainer.classList.add("hidden");
-        els.emptyState.classList.remove("hidden");
-        return;
-      }
-
-      els.emptyState.classList.add("hidden");
-
-      if (state.view === "table") {
-        els.tableViewContainer.classList.remove("hidden");
-        els.cardViewContainer.classList.add("hidden");
-      } else {
-        els.tableViewContainer.classList.add("hidden");
-        els.cardViewContainer.classList.remove("hidden");
-      }
-
-      // Populate Table Rows
-      els.billionaireTableBody.innerHTML = filtered.map(person => {
-        const profile = MECHANISM_PROFILES[person.mechanism] || { short: person.mechanism, badgeClass: "bg-slate-800 text-slate-300 border-slate-700" };
-        const originBadge = person.origin === "Self-Made"
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">Self-Made</span>`
-          : `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/25">Inherited</span>`;
-
-        return `
-          <tr data-person-rank="${person.rank}" data-person-name="${person.name}"
-            class="hover:bg-slate-800/60 transition cursor-pointer group">
-            <td class="py-3.5 px-4 font-mono text-xs font-bold text-slate-400 group-hover:text-amber-300">
-              #${person.rank}
-            </td>
-            <td class="py-3.5 px-4">
-              <div class="font-bold text-white group-hover:text-amber-200 transition">${person.name}</div>
-              <div class="text-xs text-slate-400 md:hidden mt-0.5">${person.country} · ${person.source}</div>
-            </td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold text-amber-400 whitespace-nowrap">
-              ${formatBillions(person.worth)}
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-300 hidden md:table-cell whitespace-nowrap">
-              ${person.country}
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-400 hidden lg:table-cell whitespace-nowrap">
-              ${person.industry}
-            </td>
-            <td class="py-3.5 px-4">
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${originBadge}
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${profile.badgeClass}">
-                  ${profile.short}
-                </span>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-300 hidden xl:table-cell max-w-xs truncate">
-              ${person.source}
-            </td>
-            <td class="py-3.5 px-4 text-right">
-              <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 group-hover:text-white transition">
-                Diagnose
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                </svg>
-              </span>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      // Populate Card Grid
-      els.cardViewContainer.innerHTML = filtered.map(person => {
-        const profile = MECHANISM_PROFILES[person.mechanism] || { short: person.mechanism, badgeClass: "bg-slate-800 text-slate-300 border-slate-700" };
-        const originBadge = person.origin === "Self-Made"
-          ? `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">Self-Made</span>`
-          : `<span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/25">Inherited</span>`;
-
-        return `
-          <article data-person-rank="${person.rank}" data-person-name="${person.name}"
-            class="bg-slate-900 border border-slate-800 hover:border-amber-400/50 rounded-2xl p-5 flex flex-col justify-between transition cursor-pointer group shadow-lg">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="px-2.5 py-0.5 rounded-md bg-slate-950 border border-slate-800 font-mono text-xs font-bold text-slate-300 group-hover:text-amber-300">
-                  #${person.rank}
-                </span>
-                <span class="font-mono text-lg font-extrabold text-amber-400">${formatBillions(person.worth)}</span>
-              </div>
-              <h3 class="text-base font-bold text-white group-hover:text-amber-200 transition">${person.name}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">${person.country} · ${person.industry}</p>
-              <div class="mt-3 flex flex-wrap gap-1.5">
-                ${originBadge}
-                <span class="px-2 py-0.5 rounded text-[11px] font-medium border ${profile.badgeClass}">
-                  ${profile.short}
-                </span>
-              </div>
-              <p class="mt-3 text-xs text-slate-300 line-clamp-2 leading-relaxed">
-                ${person.diagnosis}
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-              <span class="text-slate-400 truncate max-w-[70%]">${person.source}</span>
-              <span class="font-semibold text-amber-300 group-hover:translate-x-0.5 transition">Inspect →</span>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      // Attach click handlers for modal inspection
-      document.querySelectorAll("[data-person-name]").forEach(el => {
-        el.addEventListener("click", () => {
-          const name = el.getAttribute("data-person-name");
-          const person = BILLIONAIRES_2026.find(p => p.name === name);
-          if (person) openDiagnosticModal(person);
-        });
-      });
+    function openModal(filteredIdx) {
+      const r = filtered[filteredIdx];
+      if (!r) return;
+      document.getElementById("modalContent").innerHTML = `
+        <h2>#${r.rank} · ${r.name} ($${Number(r.netWorthB).toFixed(2)}B)</h2>
+        <p style="color:var(--muted); margin-top:-8px;">${r.country}${r.state ? `, ${r.state}` : ""} · ${r.industry} · ${r.origin}</p>
+        <div class="diag-box">
+          <strong>Primary Asset / Source:</strong> ${r.source}<br/>
+          <strong>Wealth Creation Mechanism:</strong> ${r.mechanism}
+        </div>
+        <p>${r.bio || "Public equity and private holdings tracked via Forbes Real-Time Billionaires."}</p>
+        <div style="text-align:right;"><button onclick="closeModal()">Close</button></div>
+      `;
+      document.getElementById("modalBackdrop").style.display = "flex";
     }
 
-    // Open Modal with Detailed Wealth Diagnosis
-    function openDiagnosticModal(person) {
-      const profile = MECHANISM_PROFILES[person.mechanism] || {
-        driver: "Concentrated equity ownership in market-leading assets.",
-        control: "Controlling governance stake."
-      };
-      const sharePct = ((person.worth / TOTAL_COHORT_WEALTH) * 100).toFixed(2);
-
-      els.modalRank.textContent = `#${person.rank} Global`;
-      els.modalCountry.textContent = person.country;
-      els.modalName.textContent = person.name;
-      els.modalSource.textContent = `Primary Assets: ${person.source}`;
-      els.modalWorth.textContent = formatBillions(person.worth);
-      els.modalShare.textContent = `${sharePct}%`;
-      els.modalIndustry.textContent = person.industry;
-      els.modalMechanism.textContent = person.mechanism;
-      els.modalDiagnosis.textContent = person.diagnosis;
-      els.modalValueDriver.textContent = profile.driver;
-      els.modalControlProfile.textContent = profile.control;
-
-      if (person.origin === "Self-Made") {
-        els.modalOriginBadge.textContent = "Self-Made Fortune";
-        els.modalOriginBadge.className = "px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-      } else {
-        els.modalOriginBadge.textContent = "Inherited / Multi-Generational";
-        els.modalOriginBadge.className = "px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30";
-      }
-
-      els.diagnosticModal.classList.remove("hidden");
-      els.diagnosticModal.classList.add("flex");
+    function closeModal() {
+      document.getElementById("modalBackdrop").style.display = "none";
     }
 
-    function closeDiagnosticModal() {
-      els.diagnosticModal.classList.add("hidden");
-      els.diagnosticModal.classList.remove("flex");
-    }
-
-    // Export Filtered CSV
-    function exportFilteredCSV() {
-      const filtered = getFilteredData();
-      if (filtered.length === 0) {
-        showToast("No rows available to export.");
-        return;
-      }
-
-      const headers = ["Rank", "Name", "NetWorth_Billions_USD", "Country", "Industry", "Primary_Source", "Origin", "Wealth_Mechanism", "Diagnostic_Summary"];
-      const escapeCSV = (val) => `"${String(val).replace(/"/g, '""')}"`;
-
-      const rows = filtered.map(p => [
-        p.rank,
-        escapeCSV(p.name),
-        p.worth.toFixed(1),
-        escapeCSV(p.country),
-        escapeCSV(p.industry),
-        escapeCSV(p.source),
-        escapeCSV(p.origin),
-        escapeCSV(p.mechanism),
-        escapeCSV(p.diagnosis)
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+    ["searchInput", "countryFilter", "industryFilter", "originFilter", "pageSizeSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyFilters);
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => { currentPage--; renderPage(); });
+    document.getElementById("nextBtn").addEventListener("click", () => { currentPage++; renderPage(); });
+    document.getElementById("usQuickBtn").addEventListener("click", () => {
+      document.getElementById("countryFilter").value = "United States";
+      applyFilters();
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("countryFilter").value = "";
+      document.getElementById("industryFilter").value = "";
+      document.getElementById("originFilter").value = "";
+      applyFilters();
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const headers = ["Rank", "Name", "NetWorthBillions", "Country", "State", "Industry", "Source", "Origin", "Mechanism"];
+      const rows = filtered.map(r => [
+        r.rank, `"${(r.name || "").replace(/"/g, '""')}"`, r.netWorthB,
+        `"${(r.country || "").replace(/"/g, '""')}"`, `"${(r.state || "").replace(/"/g, '""')}"`,
+        `"${(r.industry || "").replace(/"/g, '""')}"`, `"${(r.source || "").replace(/"/g, '""')}"`,
+        r.origin, `"${(r.mechanism || "").replace(/"/g, '""')}"`
       ].join(","));
-
-      const csvContent = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `billionaire_wealth_diagnostics_2026_${filtered.length}_entries.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast(`Exported ${filtered.length} billionaire diagnostic records to CSV.`);
-    }
-
-    // Reset All Filters
-    function resetFilters() {
-      state.search = "";
-      state.country = "ALL";
-      state.industry = "ALL";
-      state.origin = "ALL";
-      state.sort = "rank-asc";
-
-      els.searchInput.value = "";
-      els.countryFilter.value = "ALL";
-      els.industryFilter.value = "ALL";
-      els.originFilter.value = "ALL";
-      els.sortSelect.value = "rank-asc";
-
-      updateDashboard();
-      showToast("All filters reset to full Top 100 cohort.");
-    }
-
-    // Master Update Function
-    function updateDashboard() {
-      const filtered = getFilteredData();
-      renderKPIs(filtered);
-      renderCharts(filtered);
-      renderEntries(filtered);
-    }
-
-    // Event Listeners
-    els.searchInput.addEventListener("input", (e) => {
-      state.search = e.target.value;
-      updateDashboard();
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "forbes_billionaires_filtered.csv";
+      a.click();
     });
 
-    els.countryFilter.addEventListener("change", (e) => {
-      state.country = e.target.value;
-      updateDashboard();
-    });
-
-    els.industryFilter.addEventListener("change", (e) => {
-      state.industry = e.target.value;
-      updateDashboard();
-    });
-
-    els.originFilter.addEventListener("change", (e) => {
-      state.origin = e.target.value;
-      updateDashboard();
-    });
-
-    els.sortSelect.addEventListener("change", (e) => {
-      state.sort = e.target.value;
-      updateDashboard();
-    });
-
-    els.resetFiltersBtn.addEventListener("click", resetFilters);
-    els.emptyResetBtn.addEventListener("click", resetFilters);
-    els.exportCsvBtn.addEventListener("click", exportFilteredCSV);
-
-    els.tableViewBtn.addEventListener("click", () => {
-      state.view = "table";
-      els.tableViewBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5";
-      els.cardViewBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5";
-      updateDashboard();
-    });
-
-    els.cardViewBtn.addEventListener("click", () => {
-      state.view = "card";
-      els.cardViewBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-white transition cursor-pointer flex items-center gap-1.5";
-      els.tableViewBtn.className = "px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer flex items-center gap-1.5";
-      updateDashboard();
-    });
-
-    els.closeModalBtn.addEventListener("click", closeDiagnosticModal);
-    els.closeModalFooterBtn.addEventListener("click", closeDiagnosticModal);
-    els.diagnosticModal.addEventListener("click", (e) => {
-      if (e.target === els.diagnosticModal) closeDiagnosticModal();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !els.diagnosticModal.classList.contains("hidden")) {
-        closeDiagnosticModal();
-      }
-    });
-
-    // Initialize App on Load
-    window.addEventListener("DOMContentLoaded", updateDashboard);
+    init();
   </script>
 </body>
 </html>
